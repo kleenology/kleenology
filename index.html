@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة التكلفة - Kleenology</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+background: linear-gradient(135deg, #e8f5f7 0%, #ffffff 100%);
+color: #1a1a1a;
+min-height: 100vh;
+padding-bottom: 100px;
+overflow-x: hidden;
+max-width: 100vw;
+}
+
+.header { background: white; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); text-align: center; }
+.logo { font-size: 2em; font-weight: 700; color: #00A8E8; display: inline-flex; align-items: center; justify-content: center; gap: 5px; direction: ltr; }
+.logo-dot { width: 8px; height: 8px; background: #FF9F1C; border-radius: 50%; margin-bottom: 15px; }
+.tagline { color: #666; font-size: 0.9em; margin-top: 5px; }
+
+.price-display { background: linear-gradient(135deg, #0077B6 0%, #00A8E8 40%, #00C9FF 70%, #00A8E8 100%); background-size: 300% 300%; animation: gradientShift 4s ease infinite; color: white; padding: 25px; text-align: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0,168,232,0.4); transition: all 0.3s ease; }
+@keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+.price-display:hover { box-shadow: 0 6px 30px rgba(0,168,232,0.6); }
+.price-label { font-size: 1em; opacity: 0.95; margin-bottom: 8px; }
+.price-value { font-size: 2.5em; font-weight: 700; letter-spacing: 1px; transition: all 0.3s ease; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+.price-coin { display: inline-block; animation: coinSpin 2s ease-in-out infinite; margin-left: 8px; font-size: 0.8em; }
+@keyframes coinSpin { 0% { transform: rotateY(0deg) scale(1); } 25% { transform: rotateY(180deg) scale(1.15); } 50% { transform: rotateY(360deg) scale(1); } 100% { transform: rotateY(360deg) scale(1); } }
+
+.container { max-width: 800px; width: 100%; margin: 30px auto; padding: 0 15px; box-sizing: border-box; }
+
+.section { background: white; border-radius: 15px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 15px rgba(0,0,0,0.08); overflow: hidden; word-wrap: break-word; transition: transform 0.3s ease, box-shadow 0.3s ease; animation: fadeInUp 0.5s ease-out; }
+.section:hover { transform: translateY(-3px); box-shadow: 0 4px 20px rgba(0,168,232,0.15); }
+
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-title { font-size: 1.3em; font-weight: 700; color: #00A8E8; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.section-icon { font-size: 1.2em; }
+
+.customer-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+.input-group { display: flex; flex-direction: column; gap: 8px; position: relative; min-width: 0; }
+.input-group.full-width { grid-column: 1 / -1; }
+.input-label { font-size: 0.9em; font-weight: 600; color: #1a1a1a; }
+
+.text-input { padding: 12px 15px; border: 2px solid #e9ecef; border-radius: 10px; font-size: 1em; background: white; transition: all 0.3s ease; width: 100%; box-sizing: border-box; max-width: 100%; }
+.text-input:hover { border-color: #00A8E8; box-shadow: 0 2px 8px rgba(0,168,232,0.1); }
+.text-input:focus { outline: none; border-color: #00A8E8; box-shadow: 0 3px 12px rgba(0,168,232,0.2); transform: translateY(-1px); }
+.text-input::placeholder { color: #adb5bd; }
+
+.dropdown-list { display: none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 2px solid #00A8E8; border-radius: 10px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-top: 5px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.dropdown-list.show { display: block; }
+.dropdown-item { padding: 12px 15px; cursor: pointer; transition: background 0.2s ease; border-bottom: 1px solid #f1f3f5; word-wrap: break-word; }
+.dropdown-item:last-child { border-bottom: none; }
+.dropdown-item:hover { background: #f8f9fa; }
+.dropdown-item.selected { background: #e7f5ff; color: #00A8E8; font-weight: 600; }
+
+.service-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+.service-card { background: #f8f9fa; border: 3px solid #e9ecef; border-radius: 12px; padding: 20px; cursor: pointer; transition: all 0.3s ease; text-align: center; position: relative; overflow: hidden; }
+.service-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(0,168,232,0.05) 0%, rgba(255,159,28,0.05) 100%); opacity: 0; transition: opacity 0.3s ease; }
+.service-card:hover { transform: translateY(-5px) scale(1.03); box-shadow: 0 8px 20px rgba(0,168,232,0.25); border-color: #00A8E8; }
+.service-card:hover::before { opacity: 1; }
+.service-card:active { transform: translateY(-2px) scale(1.01); }
+.service-card.selected { background: linear-gradient(135deg, #00A8E8 0%, #0077B6 100%); border-color: #0077B6; color: white; transform: scale(1.05); box-shadow: 0 6px 25px rgba(0,168,232,0.35); animation: pulse 0.5s ease; }
+.service-card.selected::before { opacity: 0; }
+
+@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1.05); } }
+
+.service-card h3 { font-size: 1.1em; margin-bottom: 5px; }
+.service-card p { font-size: 0.85em; opacity: 0.8; }
+.offer-price { font-size: 1.1em; font-weight: 700; color: #FF9F1C; margin-top: 10px; }
+.service-card.selected .offer-price { color: white; }
+
+.dropdown { width: 100%; padding: 15px; border: 2px solid #e9ecef; border-radius: 10px; font-size: 1em; background: white; cursor: pointer; transition: all 0.3s ease; }
+.dropdown:focus { outline: none; border-color: #00A8E8; }
+
+.items-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+
+.item-card { background: #f8f9fa; border-radius: 10px; padding: 15px; display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 100%; overflow: hidden; transition: all 0.3s ease; border: 2px solid transparent; }
+.item-card:hover { background: white; border-color: #00A8E8; box-shadow: 0 3px 12px rgba(0,168,232,0.15); transform: translateX(-3px); }
+.item-info { flex: 1; min-width: 0; }
+.item-name { font-weight: 600; color: #1a1a1a; margin-bottom: 3px; word-wrap: break-word; }
+.item-price { font-size: 0.9em; color: #00A8E8; font-weight: 600; word-wrap: break-word; }
+
+.counter { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.counter-btn { width: 35px; height: 35px; min-width: 35px; border: none; background: #00A8E8; color: white; border-radius: 8px; font-size: 1.3em; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; overflow: hidden; }
+.counter-btn::before { content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0; border-radius: 50%; background: rgba(255,255,255,0.3); transform: translate(-50%,-50%); transition: width 0.3s, height 0.3s; }
+.counter-btn:hover::before { width: 100%; height: 100%; }
+.counter-btn:hover { background: #0077B6; transform: scale(1.1); box-shadow: 0 3px 10px rgba(0,168,232,0.3); }
+.counter-btn:active { transform: scale(0.95); box-shadow: 0 1px 5px rgba(0,168,232,0.4); }
+
+.counter-value, .counter-value-input { font-size: 1.2em; font-weight: 700; color: #00A8E8; width: 50px; max-width: 50px; min-width: 40px; text-align: center; border: none; background: transparent; outline: none; }
+.counter-value-input::-webkit-inner-spin-button, .counter-value-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.counter-value-input { -moz-appearance: textfield; }
+
+.discount-input { flex: 1; padding: 15px; border: 2px solid #e9ecef; border-radius: 10px; font-size: 1.1em; font-weight: 600; color: #00A8E8; text-align: center; background: white; transition: all 0.3s ease; }
+.discount-input:focus { outline: none; border-color: #00A8E8; }
+.discount-info { margin-top: 15px; padding: 12px; background: #f0f9ff; border-radius: 8px; color: #00A8E8; font-weight: 600; text-align: center; display: none; }
+.discount-info.active { display: block; }
+
+.payment-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.payment-card { background: #f8f9fa; border: 3px solid #e9ecef; border-radius: 12px; padding: 15px; cursor: pointer; transition: all 0.3s ease; text-align: center; font-weight: 600; font-size: 0.95em; }
+.payment-card:hover { border-color: #00A8E8; transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,168,232,0.2); }
+.payment-card.selected { background: linear-gradient(135deg, #00A8E8 0%, #0077B6 100%); border-color: #0077B6; color: white; box-shadow: 0 4px 15px rgba(0,168,232,0.3); }
+.payment-icon { font-size: 1.8em; margin-bottom: 8px; }
+
+.action-btn { width: 100%; padding: 18px; background: linear-gradient(135deg, #FF9F1C 0%, #FF8C00 100%); color: white; border: none; border-radius: 12px; font-size: 1.1em; font-weight: 700; cursor: pointer; margin-top: 20px; box-shadow: 0 4px 15px rgba(255,159,28,0.3); transition: all 0.3s ease; position: relative; overflow: hidden; }
+.action-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); transition: left 0.6s; }
+.action-btn:hover::before { left: 100%; }
+.action-btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 25px rgba(255,159,28,0.5); }
+.action-btn:active { transform: translateY(-1px) scale(1.01); box-shadow: 0 4px 15px rgba(255,159,28,0.6); }
+
+.reset-btn { width: 100%; padding: 15px; background: white; color: #dc3545; border: 2px solid #dc3545; border-radius: 12px; font-size: 1em; font-weight: 700; cursor: pointer; margin-top: 10px; transition: all 0.3s ease; }
+.reset-btn:hover { background: #dc3545; color: white; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(220,53,69,0.3); }
+
+.order-history-item { background: #f8f9fa; border-radius: 10px; padding: 15px; margin-bottom: 10px; border: 2px solid #e9ecef; transition: all 0.3s ease; }
+.order-history-item:hover { border-color: #00A8E8; box-shadow: 0 2px 8px rgba(0,168,232,0.1); }
+.order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.order-customer { font-weight: 700; color: #1a1a1a; font-size: 1.05em; }
+.order-date { font-size: 0.85em; color: #666; }
+.order-details { font-size: 0.9em; color: #555; line-height: 1.6; }
+.order-total { font-weight: 700; color: #00A8E8; font-size: 1.1em; margin-top: 8px; }
+.order-actions { display: flex; gap: 8px; margin-top: 10px; }
+.order-action-btn { padding: 6px 14px; border-radius: 8px; border: none; font-size: 0.85em; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+.order-action-btn.delete { background: #fee2e2; color: #dc3545; }
+.order-action-btn.delete:hover { background: #dc3545; color: white; }
+.empty-history { text-align: center; padding: 30px; color: #adb5bd; font-size: 1em; }
+.history-clear-btn { background: none; border: 1px solid #dc3545; color: #dc3545; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85em; font-weight: 600; transition: all 0.2s ease; }
+.history-clear-btn:hover { background: #dc3545; color: white; }
+
+.whatsapp-float { position: fixed; bottom: 30px; left: 30px; width: 60px; height: 60px; background: #25D366; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(37,211,102,0.4); cursor: pointer; z-index: 99; transition: all 0.3s ease; animation: bounce 2s infinite; }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.whatsapp-float:hover { transform: scale(1.15) translateY(-5px); box-shadow: 0 6px 30px rgba(37,211,102,0.6); background: #128C7E; animation: none; }
+.whatsapp-float:active { transform: scale(1.05); }
+.whatsapp-icon { font-size: 2em; }
+
+.diff-details.show-diff { display: block !important; animation: fadeInUp 0.3s ease-out; }
+
+@media (max-width: 600px) {
+.price-value { font-size: 2em; }
+.service-cards { grid-template-columns: 1fr; }
+.items-grid { grid-template-columns: 1fr; }
+.customer-info-grid { grid-template-columns: 1fr; }
+.payment-cards { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+<div class="logo">Kle<span class="logo-dot"></span>nology</div>
+<div class="tagline">الفرق يُرى... في كل لمسة</div>
+</div>
+
+<div class="price-display">
+<div class="price-label">التكلفة التقديرية</div>
+<div class="price-value"><span class="price-coin">💰</span> <span id="totalPrice">0 ر.س</span></div>
+<button onclick="openExpenses()" style="margin-top:15px; padding:10px 30px; background:rgba(255,255,255,0.2); color:white; border:2px solid rgba(255,255,255,0.5); border-radius:10px; font-size:0.95em; font-weight:700; cursor:pointer; backdrop-filter:blur(5px); transition:all 0.3s;">💸 سجل المصروفات</button>
+</div>
+
+<div class="container">
+<!-- معلومات العميل -->
+<div class="section" id="sec-customer">
+<h2 class="section-title"><span class="section-icon">📞</span> معلومات العميل</h2>
+<div class="customer-info-grid">
+<div class="input-group">
+<label class="input-label">اسم العميل</label>
+<input type="text" class="text-input" id="customerName" placeholder="أدخل اسم العميل">
+</div>
+<div class="input-group">
+<label class="input-label">رقم الجوال</label>
+<input type="tel" class="text-input" id="customerPhone" placeholder="05xxxxxxxx">
+</div>
+<div class="input-group">
+<label class="input-label">اسم الحي</label>
+<input type="text" class="text-input" id="districtSearch" placeholder="ابحث عن الحي..." autocomplete="off">
+<div class="dropdown-list" id="districtDropdown"></div>
+<input type="hidden" id="customerDistrict">
+</div>
+<div class="input-group">
+<label class="input-label">اسم المشرف</label>
+<input type="text" class="text-input" id="supervisorName" placeholder="أدخل اسم المشرف">
+</div>
+<div class="input-group">
+<label class="input-label">تاريخ بدء العمل</label>
+<input type="date" class="text-input" id="workDate">
+</div>
+<div class="input-group">
+<label class="input-label">وقت بدء العمل</label>
+<input type="time" class="text-input" id="workTime">
+</div>
+<div class="input-group full-width">
+<label class="input-label">موقع المنزل (رابط خرائط جوجل)</label>
+<input type="url" class="text-input" id="locationLink" placeholder="https://maps.google.com/...">
+</div>
+</div>
+</div>
+
+<!-- نوع الخدمة -->
+<div class="section" id="sec-service">
+<h2 class="section-title"><span class="section-icon">🏠</span> نوع الخدمة</h2>
+<div class="service-cards" id="serviceCards">
+<div class="service-card selected" onclick="selectService('general', this)">
+<h3>تنظيف عام</h3><p>تنظيف دوري شامل</p>
+</div>
+<div class="service-card" onclick="selectService('deep', this)">
+<h3>تنظيف تأهيلي</h3><p>تنظيف عميق ومكثف</p>
+</div>
+</div>
+<div style="background: #f0f9ff; border-radius: 12px; padding: 18px; border-right: 4px solid #00A8E8; cursor: pointer;" onclick="this.querySelector('.diff-details').classList.toggle('show-diff')">
+<div style="display: flex; justify-content: space-between; align-items: center;">
+<span style="font-weight: 700; color: #0077B6; font-size: 0.95em;">❓ وش الفرق بين التنظيف العام والتأهيلي؟</span>
+<span style="color: #00A8E8; font-size: 1.2em; transition: transform 0.3s;" class="diff-arrow">⬇️</span>
+</div>
+<div class="diff-details" style="display: none; margin-top: 15px;">
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+<div style="background: white; border-radius: 10px; padding: 15px; border: 2px solid #e9ecef;">
+<div style="font-weight: 700; color: #00A8E8; margin-bottom: 10px; font-size: 1em; text-align: center;">🧹 التنظيف العام</div>
+<div style="font-size: 0.85em; color: #555; line-height: 1.8;">
+• تنظيف دوري للمحافظة على النظافة<br>
+• كنس ومسح الأرضيات<br>
+• تنظيف الأسطح والأتربة<br>
+• ترتيب عام للمكان<br>
+• مناسب للصيانة الدورية<br>
+• مدة أقل وتكلفة أقل
+</div>
+</div>
+<div style="background: white; border-radius: 10px; padding: 15px; border: 2px solid #FF9F1C;">
+<div style="font-weight: 700; color: #FF9F1C; margin-bottom: 10px; font-size: 1em; text-align: center;">💪 التنظيف التأهيلي</div>
+<div style="font-size: 0.85em; color: #555; line-height: 1.8;">
+• تنظيف عميق ومكثف لكل زاوية<br>
+• إزالة البقع والأوساخ المتراكمة<br>
+• تلميع وتعقيم شامل<br>
+• تنظيف خلف وتحت الأثاث<br>
+• مناسب للمنازل الجديدة أو بعد التجديد<br>
+• مدة أطول ونتائج أعمق
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- عروض خاصة -->
+<div class="section" id="sec-offers">
+<h2 class="section-title"><span class="section-icon">💎</span> عروض خاصة</h2>
+<div class="service-cards">
+<div class="service-card" id="majlisCard" onclick="toggleMajlisOffer()">
+<h3>عرض المجلس</h3>
+<p>طقم كنب 9 مقاعد + سجادة 20م² + ستارة</p>
+<div class="offer-price">السعر: 299 ر.س</div>
+</div>
+</div>
+</div>
+
+<!-- نوع المكان -->
+<div class="section">
+<h2 class="section-title"><span class="section-icon">🏢</span> نوع المكان</h2>
+<select class="dropdown" id="placeType" onchange="updatePrice()">
+<option value="">اختر نوع المكان</option>
+<optgroup label="شقق">
+<option value="studio">استوديو - حتى 50 م²</option>
+<option value="apt-small">شقة صغيرة - من 50 إلى 100 م²</option>
+<option value="apt-medium">شقة وسط - من 100 إلى 200 م²</option>
+<option value="apt-large">شقة كبيرة - من 200 إلى 300 م²</option>
+</optgroup>
+<optgroup label="أدوار">
+<option value="floor-normal">دور عادي - من 150 إلى 250 م²</option>
+<option value="floor-large">دور كبير - من 250 إلى 400 م²</option>
+</optgroup>
+<optgroup label="فلل">
+<option value="villa-small">فيلا صغيرة - من 300 إلى 400 م²</option>
+<option value="villa-medium">فيلا وسط - من 400 إلى 600 م²</option>
+<option value="villa-large">فيلا كبيرة - أكثر من 600 م²</option>
+</optgroup>
+</select>
+</div>
+
+<!-- تنظيف الأثاث -->
+<div class="section">
+<h2 class="section-title"><span class="section-icon">🛋️</span> تنظيف الأثاث</h2>
+<div class="items-grid" id="furnitureItems"></div>
+</div>
+
+<!-- المطابخ -->
+<div class="section">
+<h2 class="section-title"><span class="section-icon">🍳</span> المطابخ</h2>
+<div class="items-grid" id="kitchenItems"></div>
+</div>
+
+<!-- دورات المياه -->
+<div class="section">
+<h2 class="section-title"><span class="section-icon">🚽</span> دورات المياه</h2>
+<div class="items-grid" id="bathroomItems"></div>
+</div>
+
+<!-- خدمات إضافية -->
+<div class="section">
+<h2 class="section-title"><span class="section-icon">✨</span> خدمات إضافية</h2>
+<div class="items-grid" id="additionalItems"></div>
+</div>
+
+<!-- طريقة الدفع -->
+<div class="section">
+<h2 class="section-title"><span class="section-icon">💳</span> طريقة الدفع</h2>
+<div class="payment-cards" id="paymentCards">
+<div class="payment-card" onclick="selectPayment('cash', this)">
+<div class="payment-icon">💵</div>كاش
+</div>
+<div class="payment-card" onclick="selectPayment('transfer', this)">
+<div class="payment-icon">🏦</div>تحويل بنكي
+</div>
+<div class="payment-card" onclick="selectPayment('mada', this)">
+<div class="payment-icon">💳</div>مدى
+</div>
+</div>
+</div>
+
+<!-- الخصم -->
+<div class="section">
+<h2 class="section-title"><span class="section-icon">🏷️</span> الخصم</h2>
+<div style="display: flex; gap: 15px; align-items: center;">
+<input type="number" class="discount-input" id="discountPercent" placeholder="نسبة الخصم" min="0" max="100" oninput="updatePrice()" />
+<span style="font-size: 1.2em; font-weight: 600; color: #00A8E8;">%</span>
+</div>
+<div class="discount-info" id="discountInfo"></div>
+</div>
+
+<!-- أزرار -->
+<div style="display: flex; gap: 10px; margin-top: 20px;">
+<button class="action-btn" style="margin-top: 0;" onclick="sendToFixed()">إرسال للإدارة 📋</button>
+<button class="action-btn" style="margin-top: 0; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); box-shadow: 0 4px 15px rgba(37,211,102,0.3);" onclick="sendToCustomer()">إرسال للعميل 📱</button>
+</div>
+<button class="reset-btn" onclick="resetAll()">🔄 مسح الكل وإعادة تعبئة</button>
+
+<!-- سجل الطلبات -->
+<div class="section" style="margin-top: 30px;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+<h2 class="section-title" style="margin-bottom: 0;"><span class="section-icon">📋</span> سجل الطلبات</h2>
+<button class="history-clear-btn" onclick="clearAllHistory()">مسح السجل</button>
+</div>
+<div id="orderHistory"><div class="empty-history">لا توجد طلبات سابقة</div></div>
+</div>
+</div>
+
+<!-- Expenses Overlay -->
+<div id="expensesOverlay" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:linear-gradient(135deg, #f3e8ff 0%, #ffffff 100%); z-index:9999; overflow-y:auto; padding:20px;">
+<div style="max-width:700px; margin:0 auto;">
+<div style="background:white; padding:20px; border-radius:15px; text-align:center; margin-bottom:20px; box-shadow:0 2px 15px rgba(0,0,0,0.08); position:relative;">
+<button onclick="closeExpenses()" style="position:absolute; top:15px; right:15px; background:#fee2e2; color:#dc3545; border:none; border-radius:10px; padding:8px 16px; font-weight:700; cursor:pointer; font-size:1em; transition:all 0.2s;">✕ رجوع</button>
+<div style="font-size:1.8em; font-weight:700; color:#6C5CE7;">💸 سجل المصروفات</div>
+<div style="color:#666; font-size:0.9em; margin-top:5px;">Kleenology - تسجيل المصروفات اليومية</div>
+</div>
+
+<div style="background:white; border-radius:15px; padding:25px; margin-bottom:20px; box-shadow:0 2px 15px rgba(0,0,0,0.08);">
+<h2 style="font-size:1.3em; font-weight:700; color:#6C5CE7; margin-bottom:20px;">➕ إضافة مصروف جديد</h2>
+<div style="margin-bottom:15px;">
+<label style="font-size:0.9em; font-weight:600; display:block; margin-bottom:8px;">اسم المصروف</label>
+<input type="text" id="expName" placeholder="مثال: بنزين، غداء، مواد تنظيف..." style="width:100%; padding:12px 15px; border:2px solid #e9ecef; border-radius:10px; font-size:1em; box-sizing:border-box;">
+</div>
+<div style="margin-bottom:15px;">
+<label style="font-size:0.9em; font-weight:600; display:block; margin-bottom:8px;">المبلغ (ر.س)</label>
+<input type="number" id="expAmount" placeholder="0" min="0" style="width:100%; padding:12px 15px; border:2px solid #e9ecef; border-radius:10px; font-size:1em; box-sizing:border-box;">
+</div>
+<div style="margin-bottom:15px;">
+<label style="font-size:0.9em; font-weight:600; display:block; margin-bottom:8px;">📸 صورة الفاتورة (اختياري)</label>
+<div id="imageUploadArea" onclick="document.getElementById('expImage').click()" style="width:100%; padding:25px; border:2px dashed #d1d5db; border-radius:10px; text-align:center; cursor:pointer; transition:all 0.3s; background:#fafafa;">
+<div style="font-size:2em; margin-bottom:8px;">📷</div>
+<div style="color:#888; font-size:0.9em;">اضغط لرفع صورة الفاتورة</div>
+</div>
+<input type="file" id="expImage" accept="image/*" capture="environment" style="display:none;" onchange="previewImage(this)">
+<div id="imagePreview" style="display:none; margin-top:10px; position:relative;">
+<img id="previewImg" style="width:100%; max-height:250px; object-fit:contain; border-radius:10px; border:2px solid #e9ecef;">
+<button onclick="removeImage()" style="position:absolute; top:5px; left:5px; background:#dc3545; color:white; border:none; border-radius:50%; width:30px; height:30px; font-size:1.1em; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+</div>
+</div>
+<div style="margin-bottom:15px;">
+<label style="font-size:0.9em; font-weight:600; display:block; margin-bottom:8px;">التاريخ والوقت</label>
+<input type="text" id="expDateTime" readonly style="width:100%; padding:12px 15px; border:2px solid #e9ecef; border-radius:10px; font-size:1em; box-sizing:border-box; background:#f8f9fa; color:#666;">
+</div>
+<button onclick="addExpense()" style="width:100%; padding:15px; background:linear-gradient(135deg, #6C5CE7 0%, #a855f7 100%); color:white; border:none; border-radius:12px; font-size:1.1em; font-weight:700; cursor:pointer;">حفظ المصروف ✅</button>
+<div id="saveSuccess" style="display:none; margin-top:12px; padding:12px; background:#d4edda; border-radius:10px; text-align:center; color:#155724; font-weight:600;">✅ تم حفظ المصروف بنجاح</div>
+</div>
+
+<div style="background:white; border-radius:15px; padding:25px; margin-bottom:20px; box-shadow:0 2px 15px rgba(0,0,0,0.08);">
+<div style="background:linear-gradient(135deg, #6C5CE7 0%, #a855f7 100%); color:white; padding:20px; border-radius:12px; text-align:center;">
+<div style="font-size:0.95em; opacity:0.9; margin-bottom:5px;">إجمالي المصروفات</div>
+<div style="font-size:2em; font-weight:700;" id="expTotal">0 ر.س</div>
+<div style="font-size:0.85em; opacity:0.8; margin-top:5px;" id="expCount">0 مصروف مسجل</div>
+</div>
+<button onclick="sendExpensesToAdmin()" style="width:100%; padding:15px; margin-top:15px; background:linear-gradient(135deg, #FF9F1C 0%, #FF8C00 100%); color:white; border:none; border-radius:12px; font-size:1.1em; font-weight:700; cursor:pointer; box-shadow:0 4px 15px rgba(255,159,28,0.3);">إرسال للإدارة 📋</button>
+<button onclick="exportToExcel()" style="width:100%; padding:15px; margin-top:10px; background:linear-gradient(135deg, #217346 0%, #185C37 100%); color:white; border:none; border-radius:12px; font-size:1.1em; font-weight:700; cursor:pointer; box-shadow:0 4px 15px rgba(33,115,70,0.3);">تصدير ملف Excel 📊</button>
+</div>
+</div>
+</div>
+
+<div class="whatsapp-float" onclick="sendToFixed()"><span class="whatsapp-icon">💬</span></div>
+
+<script>
+const riyadhDistricts = [
+'الملقا','العليا','النخيل','الياسمين','النرجس','الورود','الربوة','المروج',
+'الصحافة','قرطبة','الرحمانية','الواحة','الفلاح','العقيق','السليمانية',
+'الملز','المربع','الفوطة','الديرة','المرسلات','الشفا','نمار','عرقة',
+'الحمراء','المنصورة','اليرموك','الخليج','الروابي','السويدي','الغدير',
+'النهضة','الازدهار','الندى','الإزدهار','الفيحاء','المنار','غرناطة',
+'الروضة','الصفا','المغرزات','الدار البيضاء','أم الحمام','الدرعية',
+'حطين','المحمدية','النسيم','الريان','السلام','الفيصلية','المنصورية',
+'النموذجية','الرمال','الرائد','الصناعية','بدر','طويق','الحزم',
+'الخزان','سلطانة','عليشة','منفوحة','الشميسي','العود','الدوبية',
+'المعذر','الدريهمية','الصالحية','الزهراء','النفل','الوشام','الرفيعة',
+'الرمانة','المصيف','المنصورة الغربية','الناصرية','الفاخرية','الدحو',
+'الجزيرة','الجرادية','شبرا','الوسيطا','السفارات','المهدية','المؤنسية',
+'الرفيعة الشرقية','الرفيعة الغربية','العريجاء','العريجاء الوسطى','العريجاء الغربية',
+'الشرق','الغرب','الشمال','الجنوب','الوسط','ظهرة لبن','لبن','الحاير',
+'عرقة الشمالية','عرقة الجنوبية','الرمانة الشمالية','المونسية','الخالدية',
+'الصحافة الشمالية','الصحافة الجنوبية','المحمدية الشمالية','المحمدية الجنوبية',
+'النخيل الشرقي','النخيل الغربي','الياسمين الشرقي','الياسمين الغربي',
+'الملك فهد','الملك عبدالله','الملك سلمان','الأمير تركي','الأمير فيصل',
+'حي السفارات','الربيع','التعاون','الندوة','المصانع','الفاروق',
+'عتيقة','الديرة القديمة','البطحاء','دحلة','منفوحة الجديدة','الرمانة الجنوبية',
+'الدفاع','الإسكان','طيبة','الورود الشمالية','الورود الجنوبية','الياسمين الجنوبي'
+].sort();
+
+const districtSearch = document.getElementById('districtSearch');
+const districtDropdown = document.getElementById('districtDropdown');
+const customerDistrict = document.getElementById('customerDistrict');
+
+function renderDistricts(filter = '') {
+const filtered = riyadhDistricts.filter(d => d.includes(filter));
+districtDropdown.innerHTML = '';
+if (filtered.length === 0 && filter.trim() !== '') {
+const d = document.createElement('div'); d.className = 'dropdown-item'; d.style.color = '#00A8E8'; d.style.fontWeight = '600';
+d.innerHTML = '➕ إضافة "' + filter + '"'; d.onclick = () => selectDistrictFn(filter); districtDropdown.appendChild(d);
+} else if (filtered.length === 0) {
+districtDropdown.innerHTML = '<div class="dropdown-item" style="color:#adb5bd;">ابدأ بالكتابة للبحث...</div>';
+} else {
+if (filter.trim() !== '' && !riyadhDistricts.includes(filter)) {
+const d = document.createElement('div'); d.className = 'dropdown-item'; d.style.color = '#00A8E8'; d.style.fontWeight = '600'; d.style.borderBottom = '2px solid #e9ecef';
+d.innerHTML = '➕ إضافة "' + filter + '"'; d.onclick = () => selectDistrictFn(filter); districtDropdown.appendChild(d);
+}
+filtered.forEach(district => {
+const d = document.createElement('div'); d.className = 'dropdown-item'; d.textContent = district;
+d.onclick = () => selectDistrictFn(district); districtDropdown.appendChild(d);
+});
+}
+}
+
+function selectDistrictFn(district) { districtSearch.value = district; customerDistrict.value = district; districtDropdown.classList.remove('show'); }
+districtSearch.addEventListener('focus', () => { renderDistricts(districtSearch.value); districtDropdown.classList.add('show'); });
+districtSearch.addEventListener('input', (e) => { renderDistricts(e.target.value); districtDropdown.classList.add('show'); customerDistrict.value = e.target.value; });
+document.addEventListener('click', (e) => { if (!e.target.closest('.input-group')) districtDropdown.classList.remove('show'); });
+
+let state = { serviceType: 'general', placeType: '', items: {}, majlisOffer: false, paymentMethod: '' };
+
+const pricing = {
+places: {
+general: { 'studio':500,'apt-small':600,'apt-medium':800,'apt-large':900,'floor-normal':1300,'floor-large':1800,'villa-small':2000,'villa-medium':3500 },
+deep: { 'studio':600,'apt-small':800,'apt-medium':1200,'apt-large':1500,'floor-normal':2000,'floor-large':2800,'villa-small':3600,'villa-medium':4800,'villa-large':5600 }
+},
+furniture: {
+'carpet':{name:'سجاد/موكيت',price:9,unit:'متر',hasInput:true},'backrest':{name:'مسند ظهر',price:25,unit:'متر',hasInput:true},
+'arabic-seating':{name:'جلسة عربية',price:30,unit:'متر',hasInput:true},'sofa-1':{name:'كنب مقعد واحد',price:40,unit:'قطعة'},
+'sofa-2':{name:'كنب مقعدين',price:80,unit:'قطعة'},'sofa-3':{name:'كنب 3 مقاعد',price:120,unit:'قطعة'},
+'sofa-4':{name:'كنب 4 مقاعد',price:160,unit:'قطعة'},'dining-chair':{name:'كرسي طعام',price:15,unit:'قطعة'},
+'recliner':{name:'كنب استرخاء',price:80,unit:'قطعة'},'curtain-small':{name:'ستارة صغيرة',price:70,unit:'قطعة'},
+'curtain-large':{name:'ستارة كبيرة',price:90,unit:'قطعة'},'mattress-single':{name:'مرتبة مفردة',price:120,unit:'قطعة'},
+'mattress-double':{name:'مرتبة مزدوجة',price:140,unit:'قطعة'}
+},
+kitchens: {
+'kitchen-new-small':{name:'مطبخ جديد صغير',price:500},'kitchen-used-small':{name:'مطبخ مستعمل صغير',price:600},
+'kitchen-new-medium':{name:'مطبخ جديد وسط',price:700},'kitchen-used-medium':{name:'مطبخ مستعمل وسط',price:800},
+'kitchen-new-large':{name:'مطبخ جديد كبير',price:900},'kitchen-used-large':{name:'مطبخ مستعمل كبير',price:1000}
+},
+bathrooms: { 'bathroom-small':{name:'دورة مياه صغيرة',price:100},'bathroom-large':{name:'دورة مياه كبيرة',price:130} },
+additional: {
+'window-small':{name:'نافذة صغيرة',price:50},'window-medium':{name:'نافذة وسط',price:70},
+'window-large':{name:'نافذة كبيرة',price:100},'floor-cleaning':{name:'تنظيف أرضيات',price:7,unit:'متر²',hasInput:true},
+'stairs':{name:'تنظيف درج (دور واحد)',price:150}
+}
+};
+
+const paymentLabels = { 'cash':'كاش','transfer':'تحويل بنكي','mada':'مدى' };
+
+function init() {
+renderItems('furnitureItems', pricing.furniture);
+renderItems('kitchenItems', pricing.kitchens);
+renderItems('bathroomItems', pricing.bathrooms);
+renderItems('additionalItems', pricing.additional);
+loadOrderHistory();
+}
+
+function renderItems(containerId, items) {
+const container = document.getElementById(containerId);
+container.innerHTML = '';
+Object.keys(items).forEach(key => {
+const item = items[key];
+const div = document.createElement('div');
+div.className = 'item-card';
+div.innerHTML = `<div class="item-info"><div class="item-name">${item.name}</div><div class="item-price">${item.price} ر.س${item.unit ? ' / '+item.unit : ''}</div></div>
+<div class="counter"><button class="counter-btn" onclick="changeQuantity('${key}',-1)">−</button>
+<input type="number" class="counter-value-input" id="qty-${key}" value="0" min="0" onchange="handleDirectInput('${key}')" />
+<button class="counter-btn" onclick="changeQuantity('${key}',1)">+</button></div>`;
+container.appendChild(div);
+});
+}
+
+function selectService(type, el) {
+state.serviceType = type;
+document.querySelectorAll('#serviceCards .service-card').forEach(c => c.classList.remove('selected'));
+el.classList.add('selected');
+updatePrice();
+}
+
+function toggleMajlisOffer() {
+state.majlisOffer = !state.majlisOffer;
+document.getElementById('majlisCard').classList.toggle('selected');
+updatePrice();
+}
+
+function selectPayment(method, el) {
+state.paymentMethod = method;
+document.querySelectorAll('.payment-card').forEach(c => c.classList.remove('selected'));
+el.classList.add('selected');
+}
+
+function changeQuantity(key, delta) {
+if (!state.items[key]) state.items[key] = 0;
+state.items[key] = Math.max(0, state.items[key] + delta);
+document.getElementById('qty-'+key).value = state.items[key];
+updatePrice();
+}
+
+function handleDirectInput(key) {
+const input = document.getElementById('qty-'+key);
+let v = parseFloat(input.value) || 0;
+if (v < 0) v = 0;
+state.items[key] = v;
+input.value = v;
+updatePrice();
+}
+
+function updatePrice() {
+let subtotal = 0;
+if (state.majlisOffer) subtotal += 299;
+const pt = document.getElementById('placeType').value;
+if (pt && pricing.places[state.serviceType][pt]) { subtotal += pricing.places[state.serviceType][pt]; state.placeType = pt; }
+Object.keys(state.items).forEach(k => {
+const q = state.items[k];
+if (q > 0) { const it = pricing.furniture[k]||pricing.kitchens[k]||pricing.bathrooms[k]||pricing.additional[k]; if (it) subtotal += it.price * q; }
+});
+const dp = parseFloat(document.getElementById('discountPercent').value) || 0;
+const da = subtotal * (dp / 100);
+const total = subtotal - da;
+const di = document.getElementById('discountInfo');
+if (dp > 0 && subtotal > 0) { di.textContent = 'قيمة الخصم: ' + da.toLocaleString('ar-SA') + ' ر.س (' + dp + '%)'; di.classList.add('active'); }
+else { di.classList.remove('active'); }
+document.getElementById('totalPrice').textContent = total.toLocaleString('ar-SA') + ' ر.س';
+}
+
+function buildMessage() {
+let msg = 'طلب خدمة من Kleenology\n\n';
+const cn = document.getElementById('customerName').value, cp = document.getElementById('customerPhone').value,
+cd = document.getElementById('customerDistrict').value, sn = document.getElementById('supervisorName').value,
+wd = document.getElementById('workDate').value, wt = document.getElementById('workTime').value,
+ll = document.getElementById('locationLink').value;
+
+if (cn||cp||cd||sn||wd||wt||ll) {
+msg += '--- معلومات العميل ---\n';
+if (cn) msg += 'الاسم: '+cn+'\n';
+if (cp) msg += 'الجوال: '+cp+'\n';
+if (cd) msg += 'الحي: '+cd+'\n';
+if (sn) msg += 'المشرف: '+sn+'\n';
+if (wd) {
+const d = new Date(wd);
+msg += 'تاريخ العمل: '+d.toLocaleDateString('ar-SA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+if (wt) msg += ' - الساعة: '+wt;
+msg += '\n';
+} else if (wt) msg += 'الوقت: '+wt+'\n';
+if (ll) msg += 'الموقع: '+ll+'\n';
+msg += '\n';
+}
+
+msg += '--- تفاصيل الخدمة ---\n';
+msg += 'نوع الخدمة: '+(state.serviceType==='general'?'تنظيف عام':'تنظيف تأهيلي')+'\n\n';
+const pt = document.getElementById('placeType').value;
+if (pt) msg += 'نوع المكان: '+document.getElementById('placeType').selectedOptions[0].text+'\n\n';
+if (state.majlisOffer) msg += 'عرض خاص:\n- عرض المجلس (طقم كنب 9 مقاعد + سجادة 20م² + ستارة)\n\n';
+
+let hi = false;
+Object.keys(state.items).forEach(k => {
+const q = state.items[k];
+if (q > 0) {
+if (!hi) { msg += 'الخدمات الإضافية:\n'; hi = true; }
+const it = pricing.furniture[k]||pricing.kitchens[k]||pricing.bathrooms[k]||pricing.additional[k];
+msg += '- '+it.name+': '+q+' '+(it.unit||'قطعة')+'\n';
+}
+});
+if (hi) msg += '\n';
+if (state.paymentMethod) msg += 'طريقة الدفع: '+paymentLabels[state.paymentMethod]+'\n\n';
+
+let sub = 0;
+if (state.majlisOffer) sub += 299;
+if (pt && pricing.places[state.serviceType][pt]) sub += pricing.places[state.serviceType][pt];
+Object.keys(state.items).forEach(k => { const q=state.items[k]; if(q>0){const it=pricing.furniture[k]||pricing.kitchens[k]||pricing.bathrooms[k]||pricing.additional[k]; if(it) sub+=it.price*q;} });
+
+msg += '--- التكلفة ---\n';
+const dp = parseFloat(document.getElementById('discountPercent').value)||0;
+if (dp > 0) {
+const da = sub*(dp/100);
+msg += 'السعر قبل الخصم: '+sub.toLocaleString('ar-SA')+' ر.س\n';
+msg += 'الخصم ('+dp+'%): '+da.toLocaleString('ar-SA')+' ر.س\n-------------------\n';
+}
+msg += 'الإجمالي النهائي: '+document.getElementById('totalPrice').textContent;
+return msg;
+}
+
+function saveOrder() {
+const order = {
+id: Date.now(),
+date: new Date().toLocaleString('ar-SA'),
+customerName: document.getElementById('customerName').value || 'بدون اسم',
+customerPhone: document.getElementById('customerPhone').value || '-',
+district: document.getElementById('customerDistrict').value || '-',
+supervisor: document.getElementById('supervisorName').value || '-',
+serviceType: state.serviceType==='general'?'تنظيف عام':'تنظيف تأهيلي',
+paymentMethod: state.paymentMethod ? paymentLabels[state.paymentMethod] : '-',
+total: document.getElementById('totalPrice').textContent
+};
+let orders = JSON.parse(localStorage.getItem('kleenology_orders')||'[]');
+orders.unshift(order);
+if (orders.length > 50) orders = orders.slice(0, 50);
+localStorage.setItem('kleenology_orders', JSON.stringify(orders));
+loadOrderHistory();
+}
+
+function loadOrderHistory() {
+const c = document.getElementById('orderHistory');
+const orders = JSON.parse(localStorage.getItem('kleenology_orders')||'[]');
+if (orders.length === 0) { c.innerHTML = '<div class="empty-history">لا توجد طلبات سابقة</div>'; return; }
+c.innerHTML = '';
+orders.forEach(o => {
+const d = document.createElement('div'); d.className = 'order-history-item';
+d.innerHTML = `<div class="order-header"><span class="order-customer">${o.customerName}</span><span class="order-date">${o.date}</span></div>
+<div class="order-details">${o.customerPhone!=='-'?'الجوال: '+o.customerPhone+' | ':''}${o.district!=='-'?'الحي: '+o.district+' | ':''}${o.serviceType}${o.paymentMethod!=='-'?' | الدفع: '+o.paymentMethod:''}${o.supervisor!=='-'?' | المشرف: '+o.supervisor:''}</div>
+<div class="order-total">${o.total}</div>
+<div class="order-actions"><button class="order-action-btn delete" onclick="deleteOrder(${o.id})">حذف</button></div>`;
+c.appendChild(d);
+});
+}
+
+function deleteOrder(id) {
+let orders = JSON.parse(localStorage.getItem('kleenology_orders')||'[]');
+orders = orders.filter(o => o.id !== id);
+localStorage.setItem('kleenology_orders', JSON.stringify(orders));
+loadOrderHistory();
+}
+
+function clearAllHistory() {
+if (confirm('هل أنت متأكد من مسح جميع الطلبات السابقة؟')) {
+localStorage.removeItem('kleenology_orders');
+loadOrderHistory();
+}
+}
+
+function sendToFixed() {
+saveOrder();
+window.open('https://wa.me/966537519929?text='+encodeURIComponent(buildMessage()),'_blank');
+}
+
+function sendToCustomer() {
+const cp = document.getElementById('customerPhone').value;
+if (!cp) { alert('يرجى إدخال رقم جوال العميل أولاً'); return; }
+saveOrder();
+let phone = cp.trim();
+if (phone.startsWith('05')) phone = '966'+phone.substring(1);
+else if (phone.startsWith('5')) phone = '966'+phone;
+else if (phone.startsWith('+966')) phone = phone.substring(1);
+window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(buildMessage()),'_blank');
+}
+
+function resetAll() {
+if (!confirm('هل أنت متأكد من مسح جميع البيانات؟')) return;
+document.getElementById('customerName').value = '';
+document.getElementById('customerPhone').value = '';
+document.getElementById('districtSearch').value = '';
+document.getElementById('customerDistrict').value = '';
+document.getElementById('supervisorName').value = '';
+document.getElementById('workDate').value = '';
+document.getElementById('workTime').value = '';
+document.getElementById('locationLink').value = '';
+document.getElementById('placeType').value = '';
+document.getElementById('discountPercent').value = '';
+
+state = { serviceType:'general', placeType:'', items:{}, majlisOffer:false, paymentMethod:'' };
+
+const sc = document.querySelectorAll('#serviceCards .service-card');
+if(sc[0]) sc[0].classList.add('selected'); if(sc[1]) sc[1].classList.remove('selected');
+document.getElementById('majlisCard').classList.remove('selected');
+document.querySelectorAll('.payment-card').forEach(c => c.classList.remove('selected'));
+document.querySelectorAll('.counter-value-input').forEach(i => i.value = 0);
+document.getElementById('discountInfo').classList.remove('active');
+updatePrice();
+window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function openExpenses() {
+document.getElementById('expensesOverlay').style.display = 'block';
+document.body.style.overflow = 'hidden';
+updateExpDateTime();
+updateExpTotal();
+}
+
+function closeExpenses() {
+// Reset form fields
+document.getElementById('expName').value = '';
+document.getElementById('expAmount').value = '';
+removeImage();
+// Close overlay
+document.getElementById('expensesOverlay').style.display = 'none';
+document.body.style.overflow = '';
+}
+
+function updateExpDateTime() {
+const now = new Date();
+document.getElementById('expDateTime').value = now.toLocaleString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+let currentImageData = null;
+
+function previewImage(input) {
+if (input.files && input.files[0]) {
+const reader = new FileReader();
+reader.onload = function(e) {
+currentImageData = e.target.result;
+document.getElementById('previewImg').src = currentImageData;
+document.getElementById('imagePreview').style.display = 'block';
+document.getElementById('imageUploadArea').style.display = 'none';
+};
+reader.readAsDataURL(input.files[0]);
+}
+}
+
+function removeImage() {
+currentImageData = null;
+document.getElementById('expImage').value = '';
+document.getElementById('imagePreview').style.display = 'none';
+document.getElementById('imageUploadArea').style.display = 'block';
+}
+
+function getExpenses() { return JSON.parse(localStorage.getItem('kleenology_expenses') || '[]'); }
+function saveExpensesData(expenses) { localStorage.setItem('kleenology_expenses', JSON.stringify(expenses)); }
+
+function addExpense() {
+const name = document.getElementById('expName').value.trim();
+const amount = parseFloat(document.getElementById('expAmount').value);
+if (!name) { alert('يرجى إدخال اسم المصروف'); return; }
+if (!amount || amount <= 0) { alert('يرجى إدخال مبلغ صحيح'); return; }
+const now = new Date();
+const expense = {
+id: Date.now(), name: name, amount: amount,
+date: now.toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+time: now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
+image: currentImageData || null
+};
+const expenses = getExpenses();
+expenses.unshift(expense);
+saveExpensesData(expenses);
+document.getElementById('expName').value = '';
+document.getElementById('expAmount').value = '';
+removeImage();
+updateExpDateTime();
+updateExpTotal();
+// Show success message
+const msg = document.getElementById('saveSuccess');
+msg.style.display = 'block';
+setTimeout(() => { msg.style.display = 'none'; }, 2000);
+}
+
+function updateExpTotal() {
+const expenses = getExpenses();
+let total = 0;
+expenses.forEach(e => total += e.amount);
+document.getElementById('expTotal').textContent = total.toLocaleString('ar-SA') + ' ر.س';
+document.getElementById('expCount').textContent = expenses.length + ' مصروف مسجل';
+}
+
+function deleteExpense(id) {
+let expenses = getExpenses();
+expenses = expenses.filter(e => e.id !== id);
+saveExpensesData(expenses);
+updateExpTotal();
+}
+
+function clearExpenses() {
+var confirmed = confirm('هل أنت متأكد من مسح جميع المصروفات؟');
+if (confirmed) {
+try { localStorage.removeItem('kleenology_expenses'); } catch(e) {}
+updateExpTotal();
+}
+}
+
+function sendExpensesToAdmin() {
+const expenses = getExpenses();
+if (expenses.length === 0) { alert('لا توجد مصروفات لإرسالها'); return; }
+
+const supervisor = document.getElementById('supervisorName').value || '-';
+const today = new Date().toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+let total = 0;
+expenses.forEach(e => total += e.amount);
+
+// Build text message
+let msg = 'تقرير المصروفات - Kleenology\n\n';
+if (supervisor !== '-') msg += 'المشرف: ' + supervisor + '\n';
+msg += 'التاريخ: ' + today + '\n\n';
+msg += '--- المصروفات ---\n';
+expenses.forEach((e, i) => {
+msg += (i + 1) + '. ' + e.name + ' - ' + e.amount.toLocaleString('ar-SA') + ' ر.س\n';
+msg += '   (' + e.date + ' - ' + e.time + ')';
+if (e.image) msg += ' 📸';
+msg += '\n';
+});
+msg += '\n-------------------\n';
+msg += 'الإجمالي: ' + total.toLocaleString('ar-SA') + ' ر.س';
+
+// Build Excel file
+let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">';
+html += '<head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>المصروفات</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->';
+html += '<style>body{direction:rtl;font-family:Arial,sans-serif;} table{border-collapse:collapse;width:100%;} td,th{border:1px solid #ddd;padding:10px;text-align:center;vertical-align:middle;} th{background:#6C5CE7;color:white;font-size:13px;} .title{background:#f3e8ff;font-size:16px;font-weight:bold;color:#6C5CE7;} .info{background:#f8f9fa;font-size:12px;color:#555;} .amount{color:#6C5CE7;font-weight:bold;font-size:13px;} .total-row td{background:#FF9F1C;color:white;font-weight:bold;font-size:14px;} .yes{color:#217346;font-weight:bold;}</style>';
+html += '</head><body><table>';
+html += '<tr><td colspan="6" class="title">تقرير المصروفات - Kleenology</td></tr>';
+html += '<tr><td colspan="6" class="info">المشرف: ' + supervisor + ' | التاريخ: ' + today + '</td></tr>';
+html += '<tr><td colspan="6"></td></tr>';
+html += '<tr><th>#</th><th>اسم المصروف</th><th>المبلغ (ر.س)</th><th>التاريخ</th><th>الوقت</th><th>فاتورة مرفقة</th></tr>';
+expenses.forEach((e, i) => {
+html += '<tr><td>' + (i+1) + '</td><td>' + e.name + '</td><td class="amount">' + e.amount.toLocaleString('ar-SA') + '</td><td>' + e.date + '</td><td>' + e.time + '</td><td class="' + (e.image?'yes':'') + '">' + (e.image?'✅ نعم':'—') + '</td></tr>';
+});
+html += '<tr><td colspan="6"></td></tr>';
+html += '<tr class="total-row"><td></td><td>الإجمالي</td><td>' + total.toLocaleString('ar-SA') + ' ر.س</td><td colspan="3"></td></tr>';
+html += '</table></body></html>';
+
+// Create Excel file for sharing
+const excelBlob = new Blob([html], { type: 'application/vnd.ms-excel' });
+const dateStr = new Date().toISOString().split('T')[0];
+const excelFile = new File([excelBlob], 'مصروفات_Kleenology_' + dateStr + '.xls', { type: 'application/vnd.ms-excel' });
+
+// Collect receipt images
+const imageFiles = [];
+const imagePromises = expenses.filter(e => e.image).map((e, i) => {
+return fetch(e.image).then(r => r.blob()).then(blob => {
+const ext = blob.type.split('/')[1] || 'jpg';
+imageFiles.push(new File([blob], 'فاتورة_' + (i + 1) + '.' + ext, { type: blob.type }));
+});
+});
+
+Promise.all(imagePromises).then(() => {
+const allFiles = [excelFile, ...imageFiles];
+
+if (navigator.share && navigator.canShare && navigator.canShare({ files: allFiles })) {
+navigator.share({
+title: 'تقرير المصروفات - Kleenology',
+text: msg,
+files: allFiles
+}).then(() => {
+// Clear expenses after successful send
+if (confirm('تم الإرسال بنجاح ✅\nهل تبي تمسح المصروفات وتبدأ فترة جديدة؟')) {
+localStorage.removeItem('kleenology_expenses');
+updateExpTotal();
+}
+}).catch(() => {
+fallbackWhatsApp(msg);
+});
+} else {
+fallbackWhatsApp(msg);
+}
+}).catch(() => {
+fallbackWhatsApp(msg);
+});
+}
+
+function fallbackWhatsApp(msg) {
+window.open('https://wa.me/966537519929?text=' + encodeURIComponent(msg), '_blank');
+}
+
+function exportToExcel() {
+const expenses = getExpenses();
+if (expenses.length === 0) { alert('لا توجد مصروفات لتصديرها'); return; }
+
+const supervisor = document.getElementById('supervisorName').value || '-';
+const today = new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+
+let total = 0;
+expenses.forEach(e => total += e.amount);
+
+let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">';
+html += '<head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>المصروفات</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->';
+html += '<style>body{direction:rtl;font-family:Arial,sans-serif;} table{border-collapse:collapse;width:100%;} td,th{border:1px solid #ddd;padding:10px;text-align:center;vertical-align:middle;} th{background:#6C5CE7;color:white;font-size:13px;} .title{background:#f3e8ff;font-size:16px;font-weight:bold;color:#6C5CE7;} .info{background:#f8f9fa;font-size:12px;color:#555;} .amount{color:#6C5CE7;font-weight:bold;font-size:13px;} .total-row td{background:#FF9F1C;color:white;font-weight:bold;font-size:14px;} .yes{color:#217346;font-weight:bold;}</style>';
+html += '</head><body><table>';
+
+html += '<tr><td colspan="6" class="title">تقرير المصروفات - Kleenology</td></tr>';
+html += '<tr><td colspan="6" class="info">المشرف: ' + supervisor + ' | التاريخ: ' + today + '</td></tr>';
+html += '<tr><td colspan="6"></td></tr>';
+
+html += '<tr><th>#</th><th>اسم المصروف</th><th>المبلغ (ر.س)</th><th>التاريخ</th><th>الوقت</th><th>فاتورة مرفقة</th></tr>';
+
+expenses.forEach((e, i) => {
+html += '<tr>';
+html += '<td>' + (i + 1) + '</td>';
+html += '<td>' + e.name + '</td>';
+html += '<td class="amount">' + e.amount.toLocaleString('ar-SA') + '</td>';
+html += '<td>' + e.date + '</td>';
+html += '<td>' + e.time + '</td>';
+html += '<td class="' + (e.image ? 'yes' : '') + '">' + (e.image ? '✅ نعم' : '—') + '</td>';
+html += '</tr>';
+});
+
+html += '<tr><td colspan="6"></td></tr>';
+html += '<tr class="total-row"><td></td><td>الإجمالي</td><td>' + total.toLocaleString('ar-SA') + ' ر.س</td><td colspan="3"></td></tr>';
+
+html += '</table></body></html>';
+
+const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = 'مصروفات_Kleenology_' + new Date().toISOString().split('T')[0] + '.xls';
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+URL.revokeObjectURL(url);
+}
+
+function renderExpenses() {
+const list = document.getElementById('expensesList');
+const expenses = getExpenses();
+if (expenses.length === 0) {
+list.innerHTML = '<div style="text-align:center;padding:30px;color:#adb5bd;">لا توجد مصروفات مسجلة</div>';
+document.getElementById('expTotal').textContent = '0 ر.س';
+return;
+}
+let total = 0;
+list.innerHTML = '';
+expenses.forEach(e => {
+total += e.amount;
+const div = document.createElement('div');
+div.style.cssText = 'background:#f8f9fa;border-radius:10px;padding:15px;margin-bottom:10px;border:2px solid #e9ecef;';
+let imgHtml = '';
+if (e.image) {
+imgHtml = '<div style="margin-top:10px;"><img src="'+e.image+'" style="width:100%;max-height:200px;object-fit:contain;border-radius:8px;border:1px solid #e9ecef;cursor:pointer;" onclick="window.open(this.src)"><div style="font-size:0.75em;color:#6C5CE7;margin-top:4px;text-align:center;">📸 صورة الفاتورة مرفقة</div></div>';
+}
+div.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+'<button onclick="deleteExpense('+e.id+')" style="background:#fee2e2;color:#dc3545;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:0.85em;margin-left:10px;">حذف</button>' +
+'<div style="flex:1;"><div style="font-weight:700;color:#1a1a1a;margin-bottom:4px;">'+e.name+'</div><div style="font-size:0.8em;color:#888;">'+e.date+' - '+e.time+'</div></div>' +
+'<div style="font-weight:700;color:#6C5CE7;font-size:1.15em;white-space:nowrap;">'+e.amount.toLocaleString('ar-SA')+' ر.س</div></div>' + imgHtml;
+list.appendChild(div);
+});
+document.getElementById('expTotal').textContent = total.toLocaleString('ar-SA') + ' ر.س';
+}
+
+init();
+</script>
+</body>
+</html>
