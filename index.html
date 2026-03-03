@@ -243,39 +243,166 @@ max-width: 100vw;
 </div>
 </div>
 
-<!-- عروض خاصة -->
-<div class="section" id="sec-offers">
-<h2 class="section-title"><span class="section-icon">💎</span> عروض خاصة</h2>
-<div class="service-cards">
-<div class="service-card" id="majlisCard" onclick="toggleMajlisOffer()">
-<h3>عرض المجلس</h3>
-<p>طقم كنب 9 مقاعد + سجادة 20م² + ستارة</p>
-<div class="offer-price">السعر: 299 ر.س</div>
-</div>
-</div>
-</div>
-
 <!-- نوع المكان -->
 <div class="section">
 <h2 class="section-title"><span class="section-icon">🏢</span> نوع المكان</h2>
 <select class="dropdown" id="placeType" onchange="updatePrice()">
 <option value="">اختر نوع المكان</option>
 <optgroup label="شقق">
-<option value="studio">استوديو - حتى 50 م²</option>
-<option value="apt-small">شقة صغيرة - من 50 إلى 100 م²</option>
-<option value="apt-medium">شقة وسط - من 100 إلى 200 م²</option>
-<option value="apt-large">شقة كبيرة - من 200 إلى 300 م²</option>
+<option value="studio">استوديو - حتى 50 م</option>
+<option value="apt-small">شقة صغيرة - من 50 إلى 100 م</option>
+<option value="apt-medium">شقة وسط - من 100 إلى 200 م</option>
+<option value="apt-large">شقة كبيرة - من 200 إلى 300 م</option>
 </optgroup>
 <optgroup label="أدوار">
-<option value="floor-normal">دور عادي - من 150 إلى 250 م²</option>
-<option value="floor-large">دور كبير - من 250 إلى 400 م²</option>
+<option value="floor-normal">دور عادي - من 150 إلى 250 م</option>
+<option value="floor-large">دور كبير - من 250 إلى 400 م</option>
 </optgroup>
 <optgroup label="فلل">
-<option value="villa-small">فيلا صغيرة - من 300 إلى 400 م²</option>
-<option value="villa-medium">فيلا وسط - من 400 إلى 600 م²</option>
-<option value="villa-large">فيلا كبيرة - أكثر من 600 م²</option>
+<option value="villa-small">فيلا صغيرة - من 300 إلى 400 م</option>
+<option value="villa-medium">فيلا وسط - من 400 إلى 600 م</option>
+<option value="villa-large">فيلا كبيرة - أكثر من 600 م</option>
 </optgroup>
 </select>
+</div>
+
+<!-- تفاصيل المكان -->
+<div class="section">
+<h2 class="section-title"><span class="section-icon">📋</span> تفاصيل المكان</h2>
+
+<div class="customer-info-grid">
+<div class="input-group">
+<label class="input-label">نوع المبنى</label>
+<select class="text-input" id="buildingType">
+<option value="">اختر</option>
+<option value="فيلا مستقلة">فيلا مستقلة</option>
+<option value="فيلا دوبلكس">فيلا دوبلكس</option>
+<option value="فيلا تاون هاوس">فيلا تاون هاوس</option>
+<option value="دور أرضي">دور أرضي</option>
+<option value="دور علوي">دور علوي</option>
+<option value="شقة">شقة</option>
+<option value="قصر">قصر</option>
+<option value="أخرى">أخرى</option>
+</select>
+</div>
+<div class="input-group">
+<label class="input-label">عدد الأدوار</label>
+<select class="text-input" id="numFloors">
+<option value="">اختر</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5+">5 أو أكثر</option>
+</select>
+</div>
+<div class="input-group">
+<label class="input-label">المساحة التقريبية (م)</label>
+<input type="number" class="text-input" id="approxArea" placeholder="مثال: 350">
+</div>
+<div class="input-group">
+<label class="input-label">عدد الغرف</label>
+<input type="number" class="text-input" id="numRooms" placeholder="0" min="0">
+</div>
+</div>
+
+<div style="margin-top:15px;">
+<label class="input-label" style="margin-bottom:10px; display:block;">أنواع الغرف</label>
+<div style="display:flex; flex-wrap:wrap; gap:8px;">
+<label style="background:#f8f9fa; padding:8px 15px; border-radius:8px; border:2px solid #e9ecef; cursor:pointer; font-size:0.9em; transition:all 0.2s;">
+<input type="checkbox" value="غرف نوم" class="roomType" style="margin-left:5px;"> غرف نوم
+</label>
+<label style="background:#f8f9fa; padding:8px 15px; border-radius:8px; border:2px solid #e9ecef; cursor:pointer; font-size:0.9em; transition:all 0.2s;">
+<input type="checkbox" value="غرف معيشة" class="roomType" style="margin-left:5px;"> غرف معيشة
+</label>
+<label style="background:#f8f9fa; padding:8px 15px; border-radius:8px; border:2px solid #e9ecef; cursor:pointer; font-size:0.9em; transition:all 0.2s;">
+<input type="checkbox" value="مكتب" class="roomType" style="margin-left:5px;"> مكتب
+</label>
+<label style="background:#f8f9fa; padding:8px 15px; border-radius:8px; border:2px solid #e9ecef; cursor:pointer; font-size:0.9em; transition:all 0.2s;">
+<input type="checkbox" value="غرفة خادمة" class="roomType" style="margin-left:5px;"> غرفة خادمة
+</label>
+<label style="background:#f8f9fa; padding:8px 15px; border-radius:8px; border:2px solid #e9ecef; cursor:pointer; font-size:0.9em; transition:all 0.2s;">
+<input type="checkbox" value="غرفة سائق" class="roomType" style="margin-left:5px;"> غرفة سائق
+</label>
+<label style="background:#f8f9fa; padding:8px 15px; border-radius:8px; border:2px solid #e9ecef; cursor:pointer; font-size:0.9em; transition:all 0.2s;">
+<input type="checkbox" value="مخزن" class="roomType" style="margin-left:5px;"> مخزن
+</label>
+</div>
+</div>
+
+<div class="customer-info-grid" style="margin-top:15px;">
+<div class="input-group">
+<label class="input-label">صالات صغيرة</label>
+<input type="number" class="text-input" id="numHallsSmall" placeholder="0" min="0">
+</div>
+<div class="input-group">
+<label class="input-label">صالات متوسطة</label>
+<input type="number" class="text-input" id="numHallsMedium" placeholder="0" min="0">
+</div>
+<div class="input-group">
+<label class="input-label">صالات كبيرة</label>
+<input type="number" class="text-input" id="numHallsLarge" placeholder="0" min="0">
+</div>
+<div class="input-group">
+<label class="input-label">عدد دورات المياه</label>
+<input type="number" class="text-input" id="numBathrooms" placeholder="0" min="0">
+</div>
+</div>
+
+<div style="margin-top:15px;">
+<label class="input-label" style="margin-bottom:10px; display:block;">مرافق إضافية</label>
+<div style="display:flex; flex-wrap:wrap; gap:8px;">
+<label style="background:#f8f9fa; padding:8px 15px; border-radius:8px; border:2px solid #e9ecef; cursor:pointer; font-size:0.9em;">
+<input type="checkbox" value="بلكونة" class="extraFacility" style="margin-left:5px;"> بلكونة
+</label>
+<label style="background:#f8f9fa; padding:8px 15px; border-radius:8px; border:2px solid #e9ecef; cursor:pointer; font-size:0.9em;">
+<input type="checkbox" value="حوش" class="extraFacility" style="margin-left:5px;"> حوش
+</label>
+<label style="background:#f8f9fa; padding:8px 15px; border-radius:8px; border:2px solid #e9ecef; cursor:pointer; font-size:0.9em;">
+<input type="checkbox" value="سطح" class="extraFacility" style="margin-left:5px;"> سطح
+</label>
+<label style="background:#f8f9fa; padding:8px 15px; border-radius:8px; border:2px solid #e9ecef; cursor:pointer; font-size:0.9em;">
+<input type="checkbox" value="ممرات" class="extraFacility" style="margin-left:5px;"> ممرات
+</label>
+<label style="background:#f8f9fa; padding:8px 15px; border-radius:8px; border:2px solid #e9ecef; cursor:pointer; font-size:0.9em;">
+<input type="checkbox" value="مصعد" class="extraFacility" style="margin-left:5px;"> مصعد
+</label>
+<label style="background:#f8f9fa; padding:8px 15px; border-radius:8px; border:2px solid #e9ecef; cursor:pointer; font-size:0.9em;">
+<input type="checkbox" value="مسبح" class="extraFacility" style="margin-left:5px;"> مسبح
+</label>
+<label style="background:#f8f9fa; padding:8px 15px; border-radius:8px; border:2px solid #e9ecef; cursor:pointer; font-size:0.9em;">
+<input type="checkbox" value="حديقة" class="extraFacility" style="margin-left:5px;"> حديقة
+</label>
+</div>
+</div>
+
+<div class="customer-info-grid" style="margin-top:15px;">
+<div class="input-group">
+<label class="input-label">⏱️ الوقت المتوقع للإنهاء</label>
+<select class="text-input" id="estimatedTime">
+<option value="">اختر</option>
+<option value="2-3 ساعات">2-3 ساعات</option>
+<option value="4-5 ساعات">4-5 ساعات</option>
+<option value="6-8 ساعات">6-8 ساعات</option>
+<option value="يوم كامل">يوم كامل</option>
+<option value="يومين">يومين</option>
+<option value="3 أيام أو أكثر">3 أيام أو أكثر</option>
+</select>
+</div>
+<div class="input-group">
+<label class="input-label">📅 تاريخ المعاينة</label>
+<input type="date" class="text-input" id="inspectionDate">
+</div>
+<div class="input-group">
+<label class="input-label">👷 عدد العمال المطلوب</label>
+<input type="number" class="text-input" id="numWorkers" placeholder="0" min="0">
+</div>
+</div>
+
+<div style="margin-top:15px;">
+<label class="input-label" style="margin-bottom:8px; display:block;">📝 ملاحظات المشرف (تقييم المعاينة)</label>
+<textarea id="supervisorNotes" placeholder="اكتب ملاحظاتك عن حالة المكان، مستوى النظافة، أي ملاحظات مهمة..." style="width:100%; min-height:100px; padding:12px 15px; border:2px solid #e9ecef; border-radius:10px; font-size:1em; font-family:inherit; resize:vertical; box-sizing:border-box; transition:all 0.3s;"></textarea>
+</div>
 </div>
 
 <!-- تنظيف الأثاث -->
@@ -476,7 +603,7 @@ kitchens: {
 bathrooms: { 'bathroom-small':{name:'دورة مياه صغيرة',price:100},'bathroom-large':{name:'دورة مياه كبيرة',price:130} },
 additional: {
 'window-small':{name:'نافذة صغيرة',price:50},'window-medium':{name:'نافذة وسط',price:70},
-'window-large':{name:'نافذة كبيرة',price:100},'floor-cleaning':{name:'تنظيف أرضيات',price:7,unit:'متر²',hasInput:true},
+'window-large':{name:'نافذة كبيرة',price:100},'floor-cleaning':{name:'تنظيف أرضيات',price:7,unit:'متر مربع',hasInput:true},
 'stairs':{name:'تنظيف درج (دور واحد)',price:150}
 }
 };
@@ -560,44 +687,90 @@ document.getElementById('totalPrice').textContent = total.toLocaleString('ar-SA'
 }
 
 function buildMessage() {
-let msg = 'طلب خدمة من Kleenology\n\n';
+let msg = 'طلب خدمة من Kleenology\n';
+msg += 'ــــــــــــــــــــــــ\n\n';
 const cn = document.getElementById('customerName').value, cp = document.getElementById('customerPhone').value,
 cd = document.getElementById('customerDistrict').value, sn = document.getElementById('supervisorName').value,
 wd = document.getElementById('workDate').value, wt = document.getElementById('workTime').value,
 ll = document.getElementById('locationLink').value;
 
 if (cn||cp||cd||sn||wd||wt||ll) {
-msg += '--- معلومات العميل ---\n';
-if (cn) msg += 'الاسم: '+cn+'\n';
-if (cp) msg += 'الجوال: '+cp+'\n';
-if (cd) msg += 'الحي: '+cd+'\n';
-if (sn) msg += 'المشرف: '+sn+'\n';
+msg += 'معلومات العميل:\n\n';
+if (cn) msg += 'الاسم: '+cn+'\n\n';
+if (cp) msg += 'الجوال: '+cp+'\n\n';
+if (cd) msg += 'الحي: '+cd+'\n\n';
+if (sn) msg += 'المشرف: '+sn+'\n\n';
 if (wd) {
 const d = new Date(wd);
-msg += 'تاريخ العمل: '+d.toLocaleDateString('ar-SA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-if (wt) msg += ' - الساعة: '+wt;
+msg += 'تاريخ العمل: '+d.toLocaleDateString('ar-SA',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'\n';
+if (wt) msg += 'الساعة: '+wt+'\n';
 msg += '\n';
-} else if (wt) msg += 'الوقت: '+wt+'\n';
-if (ll) msg += 'الموقع: '+ll+'\n';
-msg += '\n';
+} else if (wt) msg += 'الوقت: '+wt+'\n\n';
+if (ll) msg += 'الموقع: '+ll+'\n\n';
+msg += 'ــــــــــــــــــــــــ\n\n';
 }
 
-msg += '--- تفاصيل الخدمة ---\n';
+msg += 'تفاصيل الخدمة:\n\n';
 msg += 'نوع الخدمة: '+(state.serviceType==='general'?'تنظيف عام':'تنظيف تأهيلي')+'\n\n';
 const pt = document.getElementById('placeType').value;
 if (pt) msg += 'نوع المكان: '+document.getElementById('placeType').selectedOptions[0].text+'\n\n';
-if (state.majlisOffer) msg += 'عرض خاص:\n- عرض المجلس (طقم كنب 9 مقاعد + سجادة 20م² + ستارة)\n\n';
+
+const buildingType = document.getElementById('buildingType').value;
+const numFloors = document.getElementById('numFloors').value;
+const approxArea = document.getElementById('approxArea').value;
+const numRooms = document.getElementById('numRooms').value;
+const numHallsSmall = document.getElementById('numHallsSmall').value;
+const numHallsMedium = document.getElementById('numHallsMedium').value;
+const numHallsLarge = document.getElementById('numHallsLarge').value;
+const numBathrooms = document.getElementById('numBathrooms').value;
+const estimatedTime = document.getElementById('estimatedTime').value;
+const numWorkers = document.getElementById('numWorkers').value;
+const supervisorNotes = document.getElementById('supervisorNotes').value;
+
+const roomTypes = Array.from(document.querySelectorAll('.roomType:checked')).map(c => c.value);
+const extraFacilities = Array.from(document.querySelectorAll('.extraFacility:checked')).map(c => c.value);
+
+if (buildingType || numFloors || approxArea || numRooms || numHallsSmall || numHallsMedium || numHallsLarge || numBathrooms || roomTypes.length || extraFacilities.length || estimatedTime || numWorkers) {
+msg += 'ــــــــــــــــــــــــ\n\n';
+msg += 'تفاصيل المكان:\n\n';
+if (buildingType) msg += 'نوع المبنى: ' + buildingType + '\n\n';
+if (numFloors) msg += 'عدد الادوار: ' + numFloors + '\n\n';
+if (approxArea) msg += 'المساحة التقريبية: ' + approxArea + ' م\n\n';
+if (numRooms) msg += 'عدد الغرف: ' + numRooms + '\n\n';
+if (roomTypes.length) msg += 'انواع الغرف: ' + roomTypes.join(' - ') + '\n\n';
+let hallsText = [];
+if (numHallsSmall && numHallsSmall > 0) hallsText.push(numHallsSmall + ' صغيرة');
+if (numHallsMedium && numHallsMedium > 0) hallsText.push(numHallsMedium + ' متوسطة');
+if (numHallsLarge && numHallsLarge > 0) hallsText.push(numHallsLarge + ' كبيرة');
+if (hallsText.length) msg += 'الصالات: ' + hallsText.join(' + ') + '\n\n';
+if (numBathrooms) msg += 'دورات المياه: ' + numBathrooms + '\n\n';
+if (extraFacilities.length) msg += 'مرافق اضافية: ' + extraFacilities.join(' - ') + '\n\n';
+if (estimatedTime) msg += 'الوقت المتوقع: ' + estimatedTime + '\n\n';
+const inspectionDate = document.getElementById('inspectionDate').value;
+if (inspectionDate) {
+const iDate = new Date(inspectionDate);
+msg += 'تاريخ المعاينة: ' + iDate.toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + '\n\n';
+}
+if (numWorkers) msg += 'عدد العمال: ' + numWorkers + '\n\n';
+}
+
+if (supervisorNotes) {
+msg += 'ــــــــــــــــــــــــ\n\n';
+msg += 'ملاحظات المشرف:\n\n';
+msg += supervisorNotes + '\n\n';
+}
+if (state.majlisOffer) msg += 'عرض خاص:\n  عرض المجلس (طقم كنب 9 مقاعد + سجادة 20م + ستارة)\n\n';
 
 let hi = false;
 Object.keys(state.items).forEach(k => {
 const q = state.items[k];
 if (q > 0) {
-if (!hi) { msg += 'الخدمات الإضافية:\n'; hi = true; }
+if (!hi) { msg += 'ــــــــــــــــــــــــ\n\nالخدمات الاضافية:\n\n'; hi = true; }
 const it = pricing.furniture[k]||pricing.kitchens[k]||pricing.bathrooms[k]||pricing.additional[k];
-msg += '- '+it.name+': '+q+' '+(it.unit||'قطعة')+'\n';
+msg += '- '+it.name+': '+q+' '+(it.unit||'قطعة')+'\n\n';
 }
 });
-if (hi) msg += '\n';
+
 if (state.paymentMethod) msg += 'طريقة الدفع: '+paymentLabels[state.paymentMethod]+'\n\n';
 
 let sub = 0;
@@ -605,14 +778,15 @@ if (state.majlisOffer) sub += 299;
 if (pt && pricing.places[state.serviceType][pt]) sub += pricing.places[state.serviceType][pt];
 Object.keys(state.items).forEach(k => { const q=state.items[k]; if(q>0){const it=pricing.furniture[k]||pricing.kitchens[k]||pricing.bathrooms[k]||pricing.additional[k]; if(it) sub+=it.price*q;} });
 
-msg += '--- التكلفة ---\n';
+msg += 'ــــــــــــــــــــــــ\n\n';
+msg += 'التكلفة:\n\n';
 const dp = parseFloat(document.getElementById('discountPercent').value)||0;
 if (dp > 0) {
 const da = sub*(dp/100);
-msg += 'السعر قبل الخصم: '+sub.toLocaleString('ar-SA')+' ر.س\n';
-msg += 'الخصم ('+dp+'%): '+da.toLocaleString('ar-SA')+' ر.س\n-------------------\n';
+msg += 'السعر قبل الخصم: '+sub.toLocaleString('ar-SA')+' ر.س\n\n';
+msg += 'الخصم ('+dp+'%): '+da.toLocaleString('ar-SA')+' ر.س\n\n';
 }
-msg += 'الإجمالي النهائي: '+document.getElementById('totalPrice').textContent;
+msg += 'الاجمالي النهائي: '+document.getElementById('totalPrice').textContent;
 return msg;
 }
 
@@ -692,6 +866,21 @@ document.getElementById('workTime').value = '';
 document.getElementById('locationLink').value = '';
 document.getElementById('placeType').value = '';
 document.getElementById('discountPercent').value = '';
+
+// Reset place details
+document.getElementById('buildingType').value = '';
+document.getElementById('numFloors').value = '';
+document.getElementById('approxArea').value = '';
+document.getElementById('numRooms').value = '';
+document.getElementById('numHallsSmall').value = '';
+document.getElementById('numHallsMedium').value = '';
+document.getElementById('numHallsLarge').value = '';
+document.getElementById('numBathrooms').value = '';
+document.getElementById('estimatedTime').value = '';
+document.getElementById('inspectionDate').value = '';
+document.getElementById('numWorkers').value = '';
+document.getElementById('supervisorNotes').value = '';
+document.querySelectorAll('.roomType, .extraFacility').forEach(c => c.checked = false);
 
 state = { serviceType:'general', placeType:'', items:{}, majlisOffer:false, paymentMethod:'' };
 
